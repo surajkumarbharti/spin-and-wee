@@ -1,0 +1,15 @@
+{
+  "name": "spin-and-weel",
+  "version": "1.0.0",
+  "description": "Shopify Discount Code Generator",
+  "main": "create-discount.js",
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC"
+}

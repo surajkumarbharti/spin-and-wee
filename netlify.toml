@@ -1,0 +1,17 @@
+[build]
+  command = "echo 'Build complete'"
+  functions = "netlify/functions"
+  publish = "public"
+
+[dev]
+  framework = "#custom"
+  command = "netlify dev"
+  targetPort = 8888
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  NODE_ENV = "production"
