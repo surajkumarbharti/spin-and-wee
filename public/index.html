@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin and Weel - Discount Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .code {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        .expires {
+            font-size: 14px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎡 Spin and Weel</h1>
+        <p>Generate dynamic discount codes for your Shopify store</p>
+        
+        <input type="number" id="discountInput" placeholder="Enter discount percentage (e.g., 25)" min="1" max="100">
+        <button onclick="generateCode()">Generate Discount Code</button>
+        
+        <div class="result" id="result">
+            <p>Your discount code:</p>
+            <div class="code" id="codeDisplay"></div>
+            <div class="expires" id="expiresDisplay"></div>
+        </div>
+    </div>
+
+    <script>
+        async function generateCode() {
+            const discount = document.getElementById('discountInput').value;
+            
+            if (!discount || discount < 1 || discount > 100) {
+                alert('Please enter a valid discount percentage (1-100)');
+                return;
+            }
+
+            try {
+                const response = await fetch('/.netlify/functions/create-discount', {
+                    method: 'POST',
+                    body: JSON.stringify({ discount_percent: parseInt(discount) })
+                });
+
+                const data = await response.json();
+                
+                if (data.code) {
+                    document.getElementById('codeDisplay').textContent = data.code;
+                    document.getElementById('expiresDisplay').textContent = 'Expires: ' + new Date(data.expires_at).toLocaleString();
+                    document.getElementById('result').classList.add('show');
+                } else {
+                    alert('Error generating code: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        document.getElementById('discountInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') generateCode();
+        });
+    </script>
+</body>
+</html>
